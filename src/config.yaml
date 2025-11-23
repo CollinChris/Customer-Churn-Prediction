@@ -1,0 +1,90 @@
+﻿file_path: './data/customer.csv'
+target_column: Churn_Next_Quarter
+val_test_size: 0.2
+val_size: 0.5
+cv: 3
+random_state: 42
+scoring: recall
+
+threshold_tuning:
+  enabled: true
+  min_recall: 0.85
+  recall_weight: 1.0
+  granularity: 1000
+
+numerical_features:
+  - Age
+  - Tenure
+  - Average_Order_Value
+  - Last_Login_Days_Ago
+  - Orders_Last_Quarter
+  - Average_Delivery_Time
+  - Recency_x_Delivery
+  - Complaints_x_Recency
+  - Freq_x_Delivery
+  - Tenure_x_Freq
+  - Loyalty_x_Freq
+
+nominal_features:
+  - Loyalty_Program_Member
+
+ordinal_features:
+  - Complaints_Binned
+  - Login_Binned
+
+columns_to_drop:
+  - Customer_ID
+  - Gender
+
+models:
+  CatBoost:
+    model: catboost.CatBoostClassifier
+    params:
+      random_seed: 42
+      thread_count: -1
+      verbose: False
+      iterations: 1500
+      early_stopping_rounds: 100
+      auto_class_weights: Balanced
+      learning_rate: 0.05
+      depth: 8
+    tuning:
+      enabled: true
+      param_grid:
+        model__learning_rate: [0.032, 0.036]
+        model__depth: [6, 7]
+
+  XGBoost:
+    model: xgboost.XGBClassifier
+    params:
+      objective: binary:logistic
+      random_state: 42
+      n_jobs: -1
+      eval_metric: auc
+      n_estimators: 1000
+      early_stopping_rounds: 100
+      verbosity: 0
+      enable_categorical: true
+      tree_method: hist
+    tuning:
+      enabled: true
+      param_grid:
+        model__learning_rate: [0.032, 0.036]
+        model__max_depth: [4, 5]
+        model__scale_pos_weight: [5.4, 5.8]
+
+  LightGBM:
+    model: lightgbm.LGBMClassifier
+    params:
+      random_state: 42
+      n_jobs: -1
+      verbose: -1
+      n_estimators: 1000
+      learning_rate: 0.1
+      num_leaves: 31
+    tuning:
+      enabled: true
+      param_grid:
+        model__learning_rate: [0.032, 0.036]
+        model__num_leaves: [21, 24]
+        model__scale_pos_weight: [4.94, 5.2]
